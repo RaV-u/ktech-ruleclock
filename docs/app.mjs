@@ -58,7 +58,7 @@ function renderDocuments() {
       input.value = doc[key] || '';
       input.id = `document-${index}-${key}`;
       fieldLabel.htmlFor = input.id;
-      input.addEventListener('change', () => {
+      input.addEventListener('input', () => {
         doc[key] = input.value.trim();
         if (key === 'id') head.querySelector('strong').textContent = doc.title || doc.id || `Document ${index + 1}`;
         renderReview();
@@ -70,7 +70,7 @@ function renderDocuments() {
     const body = el('textarea');
     body.value = doc.text || '';
     body.setAttribute('aria-label', `Text of ${doc.id || `document ${index + 1}`}`);
-    body.addEventListener('change', () => {doc.text = body.value; renderReview();});
+    body.addEventListener('input', () => {doc.text = body.value; renderReview();});
     card.append(body);
     card.append(el('div','source',`Source: ${doc.source || 'manual entry'}`));
     container.append(card);
