@@ -9,6 +9,8 @@
 Python 3.10+ is required. There is no API key, model download, or server.
 
 ```bash
+git clone https://github.com/jayvaishnodevima/ktech-ruleclock.git
+cd ktech-ruleclock
 python -m pip install -e .
 python -m ruleclock import examples/source_docs --output /tmp/ruleclock-manifest.json
 python -m ruleclock /tmp/ruleclock-manifest.json audit
