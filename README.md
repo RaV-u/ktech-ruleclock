@@ -64,6 +64,10 @@ python -m unittest discover -s tests -v
 node --test docs/core.test.mjs
 ```
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, project boundaries, and pull request guidance. Issues labeled `good first issue` identify small improvements.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
