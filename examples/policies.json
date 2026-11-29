@@ -1,0 +1,6 @@
+{
+  "documents": [
+    {"id": "refund-2025", "topic": "refund", "effective_from": "2025-01-01", "text": "Refund requests are accepted within 30 days of purchase."},
+    {"id": "refund-2026", "topic": "refund", "effective_from": "2026-01-01", "supersedes": "refund-2025", "text": "Refund requests are accepted within 14 days of purchase."}
+  ]
+}
