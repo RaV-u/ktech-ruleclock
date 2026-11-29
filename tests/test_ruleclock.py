@@ -1,6 +1,9 @@
+import tempfile
 import unittest
+from pathlib import Path
 
-from ruleclock import applicable, ask, validate
+from ruleclock import applicable, ask, audit, validate
+from ruleclock.importer import import_directory
 
 
 DOCS = [
@@ -23,6 +26,35 @@ class RuleClockTests(unittest.TestCase):
         docs = [dict(DOCS[0], supersedes="new"), DOCS[1]]
         with self.assertRaisesRegex(ValueError, "cycle"):
             validate(docs)
+
+    def test_parallel_active_rules_are_ambiguous(self):
+        docs = DOCS + [{"id": "parallel", "topic": "refund", "effective_from": "2026-02-01", "text": "Refunds are allowed within 7 days."}]
+        self.assertEqual(audit(docs)[0]["ids"], ["new", "parallel"])
+        result = ask(docs, "refund days", "2026-03-01")
+        self.assertEqual(result["status"], "ambiguous")
+        self.assertEqual({m["id"] for m in result["matches"]}, {"new", "parallel"})
+
+    def test_exclusive_end_does_not_overlap(self):
+        docs = [dict(DOCS[0], effective_to="2026-01-01"), dict(DOCS[1], supersedes=None)]
+        self.assertEqual(audit(docs), [])
+
+    def test_import_flags_missing_metadata_and_preserves_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "one.md").write_text("---\ntopic: refund\neffective_from: 2026-01-01\n---\nRefund within 14 days.")
+            (root / "two.txt").write_text("Some untagged text.")
+            result = import_directory(root)
+            self.assertTrue(result["review"]["required"])
+            self.assertEqual(result["documents"][0]["source"], "one.md")
+            self.assertEqual({i["field"] for i in result["review"]["issues"]}, {"topic", "effective_from"})
+
+    def test_import_reports_overlap(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, day in [("a", "2026-01-01"), ("b", "2026-02-01")]:
+                (root / f"{name}.md").write_text(f"---\ntopic: refund\neffective_from: {day}\n---\nRefunds in 14 days.")
+            result = import_directory(root)
+            self.assertEqual(result["review"]["issues"][0]["type"], "overlap")
 
 
 if __name__ == "__main__":
